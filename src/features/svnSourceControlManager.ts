@@ -30,6 +30,8 @@ export class SvnSourceControlManager implements vscode.Disposable {
     private readonly baseProvider: SvnBaseContentProvider;
     private readonly controls = new Map<string, FolderControl>();
     private readonly disposables: vscode.Disposable[] = [];
+    private enabled = true;
+    private quickDiffEnabled = true;
 
     constructor(status: SvnStatusService, baseProvider: SvnBaseContentProvider) {
         this.status = status;
@@ -42,13 +44,40 @@ export class SvnSourceControlManager implements vscode.Disposable {
         this.sync();
     }
 
+    public setEnabled(enabled: boolean): void {
+        if (this.enabled === enabled) {
+            return;
+        }
+        this.enabled = enabled;
+        if (!enabled) {
+            this.disposeControls();
+            return;
+        }
+        this.sync();
+    }
+
+    public setQuickDiffEnabled(enabled: boolean): void {
+        if (this.quickDiffEnabled === enabled) {
+            return;
+        }
+        this.quickDiffEnabled = enabled;
+        this.controls.forEach(control => control.sourceControl.quickDiffProvider = this.buildQuickDiffProvider());
+    }
+
     public dispose(): void {
         this.disposables.forEach(disposable => disposable.dispose());
+        this.disposeControls();
+    }
+
+    private disposeControls(): void {
         this.controls.forEach(control => control.sourceControl.dispose());
         this.controls.clear();
     }
 
     private sync(): void {
+        if (!this.enabled) {
+            return;
+        }
         let folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file');
         let liveKeys = new Set<string>();
 
@@ -77,9 +106,7 @@ export class SvnSourceControlManager implements vscode.Disposable {
         // Commits go through the TortoiseSVN dialog, so an input box promising a message here
         // would be a dead end.
         sourceControl.inputBox.visible = false;
-        sourceControl.quickDiffProvider = {
-            provideOriginalResource: uri => this.baseProvider.provideOriginalResource(uri)
-        };
+        sourceControl.quickDiffProvider = this.buildQuickDiffProvider();
 
         let changes = sourceControl.createResourceGroup('changes', 'Changes');
         let conflicts = sourceControl.createResourceGroup('conflicts', 'Conflicts');
@@ -88,6 +115,13 @@ export class SvnSourceControlManager implements vscode.Disposable {
         unversioned.hideWhenEmpty = true;
 
         return { sourceControl: sourceControl, changes: changes, conflicts: conflicts, unversioned: unversioned };
+    }
+
+    private buildQuickDiffProvider(): vscode.QuickDiffProvider | undefined {
+        if (!this.quickDiffEnabled) {
+            return undefined;
+        }
+        return { provideOriginalResource: uri => this.baseProvider.provideOriginalResource(uri) };
     }
 
     private fill(control: FolderControl, entries: SvnEntry[]): void {

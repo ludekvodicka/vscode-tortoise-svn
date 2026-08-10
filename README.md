@@ -14,7 +14,7 @@ Not published on the Marketplace. Download the `.vsix` from
 [Releases](https://github.com/ludekvodicka/vscode-tortoise-svn/releases) and install it:
 
 ```
-code --install-extension tortoise-svn-0.4.0.vsix
+code --install-extension tortoise-svn-0.4.1.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the file.
@@ -129,11 +129,18 @@ Commands automatically detect which workspace folder the target file belongs to.
 | `TortoiseSVN.tortoiseSVNProcExePath` | `""` | Manual path to TortoiseProc.exe (auto-detected if empty) |
 | `TortoiseSVN.showPath.exclude` | `["**/{node_modules,bower_components}/**"]` | Glob patterns to exclude from path picker |
 | `TortoiseSVN.svnExePath` | `""` | Manual path to svn.exe (auto-detected if empty) |
-| `TortoiseSVN.status.enabled` | `true` | Explorer decorations, Source Control panel and gutter |
+| `TortoiseSVN.status.enabled` | `true` | Master switch for reading SVN status |
+| `TortoiseSVN.status.explorerDecorations` | `true` | Badges and colors in the Explorer |
+| `TortoiseSVN.status.sourceControl` | `true` | The SVN provider in the Source Control panel |
+| `TortoiseSVN.status.quickDiff` | `true` | Changed line marks in the editor gutter |
 | `TortoiseSVN.status.showIgnored` | `true` | Grey `I` badge on ignored files and folders |
 | `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic refresh, `0` disables it |
 
 ## Change Log
+
+### Version 0.4.1
+* Split the single status switch into one setting per feature: `TortoiseSVN.status.explorerDecorations`, `TortoiseSVN.status.sourceControl` and `TortoiseSVN.status.quickDiff`, with `TortoiseSVN.status.enabled` kept as the master switch
+* All four take effect immediately, no reload
 
 ### Version 0.4.0
 * Add SVN status decorations to the Explorer, including a greyed out badge for ignored files, coloured with own `tortoiseSvn.*` colours that default to the Git palette and survive the Git extension being disabled

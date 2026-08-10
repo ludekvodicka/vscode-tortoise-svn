@@ -9,6 +9,7 @@ import { SvnStatusService } from './svn/svnStatusService';
 import { SvnDecorationProvider } from './features/svnDecorationProvider';
 import { SvnBaseContentProvider } from './features/svnBaseContentProvider';
 import { SvnSourceControlManager } from './features/svnSourceControlManager';
+import { SvnStatusFeatures } from './features/svnStatusFeatures';
 
 const DIRECTORY_ACTIONS: string[] = [
     'update', 'commit', 'revert', 'cleanup', 'log', 'add', 'diff',
@@ -77,7 +78,6 @@ export function activate(context: vscode.ExtensionContext) {
 
     let decorationProvider = new SvnDecorationProvider(statusService);
     context.subscriptions.push(decorationProvider);
-    context.subscriptions.push(vscode.window.registerFileDecorationProvider(decorationProvider));
 
     let baseContentProvider = new SvnBaseContentProvider(svnCli, statusService, log);
     context.subscriptions.push(baseContentProvider);
@@ -87,6 +87,10 @@ export function activate(context: vscode.ExtensionContext) {
     let sourceControlManager = new SvnSourceControlManager(statusService, baseContentProvider);
     context.subscriptions.push(sourceControlManager);
     sourceControlManager.start();
+
+    let statusFeatures = new SvnStatusFeatures(decorationProvider, sourceControlManager);
+    context.subscriptions.push(statusFeatures);
+    statusFeatures.start();
 
     statusService.start();
 

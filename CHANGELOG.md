@@ -1,3 +1,7 @@
+### Version 0.4.1
+* Split the single status switch into one setting per feature: `TortoiseSVN.status.explorerDecorations`, `TortoiseSVN.status.sourceControl` and `TortoiseSVN.status.quickDiff`, with `TortoiseSVN.status.enabled` kept as the master switch
+* All four take effect immediately, no reload: turning Explorer decorations off unregisters the decoration provider, turning the Source Control provider off disposes it
+
 ### Version 0.4.0
 * Add SVN status decorations to the Explorer: `M`, `A`, `D`, `!`, `R`, `C`, `?` and a greyed out `I` for ignored, coloured with own `tortoiseSvn.*` colours that default to the Git palette and survive the Git extension being disabled
 * Decorations propagate to parent folders, so a collapsed folder still shows that something below it changed

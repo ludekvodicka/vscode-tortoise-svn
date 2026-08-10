@@ -2,7 +2,7 @@
   "name": "tortoise-svn",
   "displayName": "TortoiseSVN",
   "description": "TortoiseSVN integration for VS Code — Explorer status decorations, Source Control panel, quick diff, commit, update, log, blame, and more.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "ludekvodicka",
   "author": {
     "name": "TangYaxin",
@@ -465,7 +465,22 @@
         "TortoiseSVN.status.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Show SVN status in the Explorer, the Source Control panel and the editor gutter."
+          "description": "Master switch for reading SVN status. Turning it off stops the status scans and disables all three status features below."
+        },
+        "TortoiseSVN.status.explorerDecorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark files in the Explorer with their SVN status. Turn this off to leave the Explorer to another provider, for example the built-in Git integration."
+        },
+        "TortoiseSVN.status.sourceControl": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the SVN provider with its Changes, Conflicts and Unversioned groups in the Source Control panel."
+        },
+        "TortoiseSVN.status.quickDiff": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark changed lines against the BASE revision in the editor gutter."
         },
         "TortoiseSVN.status.showIgnored": {
           "type": "boolean",
