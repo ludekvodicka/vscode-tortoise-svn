@@ -188,6 +188,12 @@ export class SvnStatusService implements vscode.Disposable {
                     this.failedFolders.add(folderKey);
                     this.log(`SVN status failed for ${folderPath}: ${error instanceof Error ? error.message : String(error)}`);
                 }
+                // Keep the last good result: a locked working copy or a failed single scan must not
+                // clear every decoration until the next successful one.
+                let previous = this.entriesByFolder.get(folderKey);
+                if (previous) {
+                    results.set(folderKey, previous);
+                }
             }
         }
 
