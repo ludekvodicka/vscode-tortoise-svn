@@ -1,5 +1,6 @@
 ### Version 0.4.2
-* A new file is now marked as added over its whole length in the gutter, instead of showing nothing. Added and unversioned files have no BASE revision, so they are diffed against empty content rather than being skipped by the quick diff
+* A new file is now marked over its whole length in the gutter, instead of showing nothing. Added and unversioned files have no BASE revision, so they are diffed against empty content rather than being skipped by the quick diff
+* Those marks are drawn in the changed colour, not the added one: VS Code treats a change as added only when no original line takes part in it, and an empty original still has one line
 * Ignored files still get no gutter marks
 
 ### Version 0.4.1

@@ -80,8 +80,15 @@ dialogs, which is where commits are made; the panel has no commit message box of
 
 ### Quick Diff
 
-Changed lines are marked in the editor gutter against the BASE revision. A file that has no BASE
-yet, added or unversioned, is marked as added over its whole length. Ignored files get no marks.
+Changed lines are marked in the editor gutter against the BASE revision. A file that has no BASE yet,
+added or unversioned, is diffed against empty content, so it is marked over its whole length.
+
+Those whole-file marks use the changed colour rather than the added one. VS Code classifies a change
+as added only when no original line takes part in it, and an empty original is still a document with
+one line, so the first line always collides. The built-in Git integration sidesteps this by drawing
+nothing for untracked files; here a visible mark was preferred over none.
+
+Ignored files get no marks.
 
 ### Context Menu
 
@@ -140,7 +147,7 @@ Commands automatically detect which workspace folder the target file belongs to.
 ## Change Log
 
 ### Version 0.4.2
-* A new file is now marked as added over its whole length in the gutter, instead of showing nothing
+* A new file is now marked over its whole length in the gutter, instead of showing nothing, in the changed colour rather than the added one
 * Ignored files still get no gutter marks
 
 ### Version 0.4.1

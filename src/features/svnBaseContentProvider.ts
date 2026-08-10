@@ -49,8 +49,11 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
     public async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
         let fsPath = uri.with({ scheme: 'file' }).fsPath;
         let key = pathKey(fsPath);
-        // A file that has no BASE yet is diffed against nothing, which marks every one of its lines
-        // as added instead of leaving a new file with a blank gutter.
+        // A file that has no BASE yet is diffed against empty content, so its whole length is marked
+        // in the gutter instead of a new file having no marks at all. VS Code paints those marks as
+        // changed, not added: it classifies a change as added only when no original line is
+        // involved, and an empty document still has one line, so the first line always collides.
+        // Kept deliberately, the alternative being no marks.
         if (SvnBaseContentProvider.hasNoBase(this.status.getStatus(fsPath))) {
             return '';
         }
