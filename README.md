@@ -14,7 +14,7 @@ Not published on the Marketplace. Download the `.vsix` from
 [Releases](https://github.com/ludekvodicka/vscode-tortoise-svn/releases) and install it:
 
 ```
-code --install-extension tortoise-svn-0.4.1.vsix
+code --install-extension tortoise-svn-0.4.2.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the file.
@@ -80,7 +80,8 @@ dialogs, which is where commits are made; the panel has no commit message box of
 
 ### Quick Diff
 
-Changed lines are marked in the editor gutter against the BASE revision.
+Changed lines are marked in the editor gutter against the BASE revision. A file that has no BASE
+yet, added or unversioned, is marked as added over its whole length. Ignored files get no marks.
 
 ### Context Menu
 
@@ -137,6 +138,10 @@ Commands automatically detect which workspace folder the target file belongs to.
 | `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic refresh, `0` disables it |
 
 ## Change Log
+
+### Version 0.4.2
+* A new file is now marked as added over its whole length in the gutter, instead of showing nothing
+* Ignored files still get no gutter marks
 
 ### Version 0.4.1
 * Split the single status switch into one setting per feature: `TortoiseSVN.status.explorerDecorations`, `TortoiseSVN.status.sourceControl` and `TortoiseSVN.status.quickDiff`, with `TortoiseSVN.status.enabled` kept as the master switch

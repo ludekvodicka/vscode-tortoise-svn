@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { SvnCli } from '../svn/svnCli';
 import { SvnStatusService } from '../svn/svnStatusService';
+import { SvnStatusKind } from '../svn/svnStatus.types';
 import { pathKey } from '../util/pathKey';
 
 // Serves the BASE revision of a working copy file, which is what the quick diff gutter and the
@@ -39,8 +40,7 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
         if (this.unavailable.has(pathKey(uri.fsPath))) {
             return undefined;
         }
-        let kind = this.status.getStatus(uri.fsPath);
-        if (kind === 'unversioned' || kind === 'ignored' || kind === 'added') {
+        if (this.status.getStatus(uri.fsPath) === 'ignored') {
             return undefined;
         }
         return this.toBaseUri(uri.fsPath);
@@ -49,6 +49,11 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
     public async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
         let fsPath = uri.with({ scheme: 'file' }).fsPath;
         let key = pathKey(fsPath);
+        // A file that has no BASE yet is diffed against nothing, which marks every one of its lines
+        // as added instead of leaving a new file with a blank gutter.
+        if (SvnBaseContentProvider.hasNoBase(this.status.getStatus(fsPath))) {
+            return '';
+        }
         let cached = this.contentCache.get(key);
         if (cached !== undefined) {
             return cached.content;
@@ -69,6 +74,10 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
     public dispose(): void {
         this.subscription.dispose();
         this.onDidChangeEmitter.dispose();
+    }
+
+    private static hasNoBase(kind: SvnStatusKind | undefined): boolean {
+        return kind === 'added' || kind === 'unversioned';
     }
 
     // The change event is fired only for the files the scan actually touched: telling VS Code that

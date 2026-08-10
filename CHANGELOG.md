@@ -1,3 +1,7 @@
+### Version 0.4.2
+* A new file is now marked as added over its whole length in the gutter, instead of showing nothing. Added and unversioned files have no BASE revision, so they are diffed against empty content rather than being skipped by the quick diff
+* Ignored files still get no gutter marks
+
 ### Version 0.4.1
 * Split the single status switch into one setting per feature: `TortoiseSVN.status.explorerDecorations`, `TortoiseSVN.status.sourceControl` and `TortoiseSVN.status.quickDiff`, with `TortoiseSVN.status.enabled` kept as the master switch
 * All four take effect immediately, no reload: turning Explorer decorations off unregisters the decoration provider, turning the Source Control provider off disposes it

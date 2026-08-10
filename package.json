@@ -2,7 +2,7 @@
   "name": "tortoise-svn",
   "displayName": "TortoiseSVN",
   "description": "TortoiseSVN integration for VS Code — Explorer status decorations, Source Control panel, quick diff, commit, update, log, blame, and more.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "ludekvodicka",
   "author": {
     "name": "TangYaxin",
