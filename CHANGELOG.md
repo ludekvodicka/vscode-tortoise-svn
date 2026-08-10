@@ -1,5 +1,5 @@
 ### Version 0.4.0
-* Add SVN status decorations to the Explorer: `M`, `A`, `D`, `!`, `R`, `C`, `?` and a greyed out `I` for ignored, coloured with the same theme tokens the built-in Git integration uses
+* Add SVN status decorations to the Explorer: `M`, `A`, `D`, `!`, `R`, `C`, `?` and a greyed out `I` for ignored, coloured with own `tortoiseSvn.*` colours that default to the Git palette and survive the Git extension being disabled
 * Decorations propagate to parent folders, so a collapsed folder still shows that something below it changed
 * Works when the opened folder is a subdirectory of the working copy root: `svn status` runs with the workspace folder as its working directory and paths are resolved against it, never against the working copy root
 * Add a Source Control panel provider with Changes, Conflicts and Unversioned groups; clicking a file opens a diff against BASE, and the panel actions open the matching TortoiseSVN dialogs

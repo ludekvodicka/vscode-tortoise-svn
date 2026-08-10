@@ -11,17 +11,18 @@ interface DecorationSpec {
 }
 
 export class SvnDecorationProvider implements vscode.FileDecorationProvider, vscode.Disposable {
-    // The git decoration colors are reused on purpose: the Explorer keeps the exact look the
-    // built-in Git integration had, in every theme, now driven by SVN.
+    // Own color ids, defaulting to the git palette: the `gitDecoration.*` colors are contributed by
+    // the built-in Git extension and stop existing once it is disabled, which leaves the badges
+    // rendered in the plain foreground color.
     private static readonly specByKindConst: Record<SvnStatusKind, DecorationSpec> = {
-        modified: { badge: 'M', tooltip: 'Modified', color: 'gitDecoration.modifiedResourceForeground', propagate: true },
-        added: { badge: 'A', tooltip: 'Added', color: 'gitDecoration.addedResourceForeground', propagate: true },
-        deleted: { badge: 'D', tooltip: 'Deleted', color: 'gitDecoration.deletedResourceForeground', propagate: true },
-        missing: { badge: '!', tooltip: 'Missing', color: 'gitDecoration.deletedResourceForeground', propagate: true },
-        replaced: { badge: 'R', tooltip: 'Replaced', color: 'gitDecoration.modifiedResourceForeground', propagate: true },
-        conflicted: { badge: 'C', tooltip: 'Conflicted', color: 'gitDecoration.conflictingResourceForeground', propagate: true },
-        unversioned: { badge: '?', tooltip: 'Unversioned', color: 'gitDecoration.untrackedResourceForeground', propagate: true },
-        ignored: { badge: 'I', tooltip: 'Ignored', color: 'gitDecoration.ignoredResourceForeground', propagate: false }
+        modified: { badge: 'M', tooltip: 'Modified', color: 'tortoiseSvn.modifiedResourceForeground', propagate: true },
+        added: { badge: 'A', tooltip: 'Added', color: 'tortoiseSvn.addedResourceForeground', propagate: true },
+        deleted: { badge: 'D', tooltip: 'Deleted', color: 'tortoiseSvn.deletedResourceForeground', propagate: true },
+        missing: { badge: '!', tooltip: 'Missing', color: 'tortoiseSvn.deletedResourceForeground', propagate: true },
+        replaced: { badge: 'R', tooltip: 'Replaced', color: 'tortoiseSvn.modifiedResourceForeground', propagate: true },
+        conflicted: { badge: 'C', tooltip: 'Conflicted', color: 'tortoiseSvn.conflictingResourceForeground', propagate: true },
+        unversioned: { badge: '?', tooltip: 'Unversioned', color: 'tortoiseSvn.unversionedResourceForeground', propagate: true },
+        ignored: { badge: 'I', tooltip: 'Ignored', color: 'tortoiseSvn.ignoredResourceForeground', propagate: false }
     };
 
     private readonly status: SvnStatusService;

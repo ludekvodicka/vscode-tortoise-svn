@@ -29,6 +29,68 @@
     "onStartupFinished"
   ],
   "contributes": {
+    "colors": [
+      {
+        "id": "tortoiseSvn.modifiedResourceForeground",
+        "description": "Color for modified SVN resources.",
+        "defaults": {
+          "light": "#895503",
+          "dark": "#E2C08D",
+          "highContrast": "#E2C08D",
+          "highContrastLight": "#895503"
+        }
+      },
+      {
+        "id": "tortoiseSvn.addedResourceForeground",
+        "description": "Color for added SVN resources.",
+        "defaults": {
+          "light": "#587c0c",
+          "dark": "#81b88b",
+          "highContrast": "#a1e3ad",
+          "highContrastLight": "#374e06"
+        }
+      },
+      {
+        "id": "tortoiseSvn.deletedResourceForeground",
+        "description": "Color for deleted or missing SVN resources.",
+        "defaults": {
+          "light": "#ad0707",
+          "dark": "#c74e39",
+          "highContrast": "#c74e39",
+          "highContrastLight": "#ad0707"
+        }
+      },
+      {
+        "id": "tortoiseSvn.conflictingResourceForeground",
+        "description": "Color for conflicting SVN resources.",
+        "defaults": {
+          "light": "#ad0707",
+          "dark": "#e4676b",
+          "highContrast": "#c74e39",
+          "highContrastLight": "#ad0707"
+        }
+      },
+      {
+        "id": "tortoiseSvn.unversionedResourceForeground",
+        "description": "Color for unversioned SVN resources.",
+        "defaults": {
+          "light": "#007100",
+          "dark": "#73C991",
+          "highContrast": "#73C991",
+          "highContrastLight": "#007100"
+        }
+      },
+      {
+        "id": "tortoiseSvn.ignoredResourceForeground",
+        "description": "Color for ignored SVN resources.",
+        "defaults": {
+          "light": "#8E8E90",
+          "dark": "#8C8C8C",
+          "highContrast": "#A7A8A9",
+          "highContrastLight": "#8E8E90"
+        }
+      }
+    ],
     "commands": [
       {
         "command": "workspace tortoise-svn update",

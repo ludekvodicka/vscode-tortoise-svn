@@ -125,8 +125,7 @@ export class SvnSourceControlManager implements vscode.Disposable {
             contextValue: entry.kind,
             decorations: {
                 tooltip: tooltip,
-                strikeThrough: entry.kind === 'deleted' || entry.kind === 'missing',
-                faded: entry.kind === 'unversioned'
+                strikeThrough: entry.kind === 'deleted' || entry.kind === 'missing'
             }
         };
     }

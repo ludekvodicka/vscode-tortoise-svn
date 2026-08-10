@@ -45,8 +45,10 @@ The Explorer marks every file the way the built-in Git integration used to, driv
 | `?` | Unversioned |
 | `I` | Ignored, greyed out |
 
-Colours come from the `gitDecoration.*` theme tokens, so they follow the active theme. A collapsed
-folder is coloured when something below it changed.
+The extension contributes its own `tortoiseSvn.*` colours, defaulting to the familiar Git palette
+and overridable per theme in `workbench.colorCustomizations`. They are deliberately not the
+`gitDecoration.*` colours: those are contributed by the built-in Git extension and disappear when it
+is disabled. A collapsed folder is coloured when something below it changed.
 
 **Nested working copies are supported.** The opened folder does not have to be the working copy
 root: `svn status` runs with the workspace folder as its working directory, and the returned paths
@@ -121,7 +123,7 @@ Commands automatically detect which workspace folder the target file belongs to.
 ## Change Log
 
 ### Version 0.4.0
-* Add SVN status decorations to the Explorer, including a greyed out badge for ignored files, coloured with the same theme tokens the built-in Git integration uses
+* Add SVN status decorations to the Explorer, including a greyed out badge for ignored files, coloured with own `tortoiseSvn.*` colours that default to the Git palette and survive the Git extension being disabled
 * Decorations propagate to parent folders
 * Works when the opened folder is a subdirectory of the working copy root
 * Add a Source Control panel provider with Changes, Conflicts and Unversioned groups, wired to the TortoiseSVN dialogs
