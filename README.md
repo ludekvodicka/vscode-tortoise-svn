@@ -2,11 +2,16 @@
 
 VS Code extension for [TortoiseSVN](https://tortoisesvn.net/) integration on Windows.
 
-Rewritten fork of [TangYanxin/vscode-tortoise-svn](https://github.com/TangYanxin/vscode-tortoise-svn) (abandoned since 2017). Modernized build, added all missing TortoiseSVN commands, context menu submenu, multi-root workspace support, status bar integration, and bug fixes.
+Rewritten fork of [TangYanxin/vscode-tortoise-svn](https://github.com/TangYanxin/vscode-tortoise-svn) (abandoned since 2017). Modernized build, all missing TortoiseSVN commands, context menu submenu, multi-root workspace support, status bar integration, and bug fixes.
+
+Since 0.4.0 it also reads the working copy itself: SVN status decorations in the Explorer, a Source
+Control panel and quick diff marks in the editor gutter, including the case where the opened folder
+is a subdirectory of the working copy root.
 
 ## Installation
 
-Not published on the Marketplace. Install manually:
+Not published on the Marketplace. Download the `.vsix` from
+[Releases](https://github.com/ludekvodicka/vscode-tortoise-svn/releases) and install it:
 
 ```
 code --install-extension tortoise-svn-0.4.0.vsix
@@ -27,7 +32,15 @@ code --install-extension tortoise-svn-*.vsix
 
 ## Requirements
 
-**Windows only.** Requires [TortoiseSVN](https://tortoisesvn.net/) installed. The extension auto-detects `TortoiseProc.exe` from the registry. If detection fails, set `TortoiseSVN.tortoiseSVNProcExePath` in VS Code settings.
+**Windows only.** Requires [TortoiseSVN](https://tortoisesvn.net/) installed.
+
+- **Commands and dialogs** need `TortoiseProc.exe`, auto-detected from the install directory and the
+  registry. If detection fails, set `TortoiseSVN.tortoiseSVNProcExePath`.
+- **Status decorations, Source Control panel and quick diff** need `svn.exe`, which TortoiseSVN
+  installs only when the *command line client tools* feature is selected in its installer. The
+  extension looks in the TortoiseSVN install directory first, then on `PATH`. If neither has it, set
+  `TortoiseSVN.svnExePath`, or re-run the TortoiseSVN installer and add the command line tools.
+  Failures are reported in the **TortoiseSVN** output channel.
 
 ## Features
 
