@@ -26,13 +26,13 @@ export class SvnDecorationProvider implements vscode.FileDecorationProvider, vsc
     };
 
     private readonly status: SvnStatusService;
-    private readonly onDidChangeEmitter = new vscode.EventEmitter<undefined>();
+    private readonly onDidChangeEmitter = new vscode.EventEmitter<vscode.Uri[]>();
     public readonly onDidChangeFileDecorations = this.onDidChangeEmitter.event;
     private readonly subscription: vscode.Disposable;
 
     constructor(status: SvnStatusService) {
         this.status = status;
-        this.subscription = status.onDidChange(() => this.onDidChangeEmitter.fire(undefined));
+        this.subscription = status.onDidChange(changed => this.onDidChangeEmitter.fire(changed));
     }
 
     public provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined {

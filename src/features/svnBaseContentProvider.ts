@@ -25,7 +25,7 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
         this.cli = cli;
         this.status = status;
         this.log = log;
-        this.subscription = status.onDidChange(() => this.invalidate());
+        this.subscription = status.onDidChange(changed => this.invalidate(changed));
     }
 
     public toBaseUri(fsPath: string): vscode.Uri {
@@ -71,12 +71,20 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
         this.onDidChangeEmitter.dispose();
     }
 
-    private invalidate(): void {
-        let cachedPaths = Array.from(this.contentCache.values()).map(cached => cached.fsPath);
+    // The change event is fired only for the files the scan actually touched: telling VS Code that
+    // every cached BASE changed would reload each open diff editor on an unrelated change. The rest
+    // of the cache is still dropped, because an update can replace a BASE without changing the
+    // status of the file, and is then re-read on the next request.
+    private invalidate(changed: vscode.Uri[]): void {
+        let changedUris: vscode.Uri[] = [];
+        for (let uri of changed) {
+            let cached = this.contentCache.get(pathKey(uri.fsPath));
+            if (cached) {
+                changedUris.push(this.toBaseUri(cached.fsPath));
+            }
+        }
         this.contentCache.clear();
         this.unavailable.clear();
-        for (let fsPath of cachedPaths) {
-            this.onDidChangeEmitter.fire(this.toBaseUri(fsPath));
-        }
+        changedUris.forEach(uri => this.onDidChangeEmitter.fire(uri));
     }
 }

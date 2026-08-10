@@ -16,11 +16,12 @@ export class SvnStatusService implements vscode.Disposable {
 
     private readonly entriesByFolder = new Map<string, SvnEntry[]>();
     private readonly kindByPath = new Map<string, SvnStatusKind>();
+    private readonly pathByKey = new Map<string, string>();
     private readonly containerKinds = new Map<string, SvnStatusKind>();
     private readonly failedFolders = new Set<string>();
     private readonly unknownItems = new Set<string>();
 
-    private readonly onDidChangeEmitter = new vscode.EventEmitter<void>();
+    private readonly onDidChangeEmitter = new vscode.EventEmitter<vscode.Uri[]>();
     public readonly onDidChange = this.onDidChangeEmitter.event;
 
     private readonly disposables: vscode.Disposable[] = [];
@@ -200,21 +201,79 @@ export class SvnStatusService implements vscode.Disposable {
         this.applyResults(results);
     }
 
+    // Firing on every scan, or firing without a URI list, makes VS Code drop and re-query every
+    // decoration in the tree, which shows up as flicker. A scan that found nothing new must stay
+    // silent, and a scan that did must name only what it touched.
     private applyResults(results: Map<string, SvnEntry[]>): void {
-        this.entriesByFolder.clear();
-        this.kindByPath.clear();
-        this.containerKinds.clear();
-        results.forEach((entries, folderKey) => {
-            this.entriesByFolder.set(folderKey, entries);
+        let nextKindByPath = new Map<string, SvnStatusKind>();
+        let nextPathByKey = new Map<string, string>();
+        let nextContainerKinds = new Map<string, SvnStatusKind>();
+
+        results.forEach(entries => {
             for (let entry of entries) {
                 let key = pathKey(entry.fsPath);
-                this.kindByPath.set(key, entry.kind);
+                nextKindByPath.set(key, entry.kind);
+                nextPathByKey.set(key, entry.fsPath);
                 if (entry.kind === 'unversioned' || entry.kind === 'ignored') {
-                    this.containerKinds.set(key, entry.kind);
+                    nextContainerKinds.set(key, entry.kind);
                 }
             }
         });
-        this.onDidChangeEmitter.fire();
+
+        let changedPaths = this.collectChangedPaths(nextKindByPath, nextPathByKey);
+        let foldersChanged = results.size !== this.entriesByFolder.size;
+
+        this.entriesByFolder.clear();
+        results.forEach((entries, folderKey) => this.entriesByFolder.set(folderKey, entries));
+        SvnStatusService.replaceMap(this.kindByPath, nextKindByPath);
+        SvnStatusService.replaceMap(this.pathByKey, nextPathByKey);
+        SvnStatusService.replaceMap(this.containerKinds, nextContainerKinds);
+
+        if (changedPaths.length === 0 && !foldersChanged) {
+            return;
+        }
+        this.onDidChangeEmitter.fire(this.withAncestors(changedPaths).map(fsPath => vscode.Uri.file(fsPath)));
+    }
+
+    private collectChangedPaths(nextKindByPath: Map<string, SvnStatusKind>, nextPathByKey: Map<string, string>): string[] {
+        let changed: string[] = [];
+        nextKindByPath.forEach((kind, key) => {
+            if (this.kindByPath.get(key) !== kind) {
+                changed.push(nextPathByKey.get(key));
+            }
+        });
+        this.kindByPath.forEach((kind, key) => {
+            if (!nextKindByPath.has(key)) {
+                changed.push(this.pathByKey.get(key));
+            }
+        });
+        return changed;
+    }
+
+    // A propagated decoration also repaints the folders above the file, so they have to be part of
+    // the same event.
+    private withAncestors(changedPaths: string[]): string[] {
+        let all = new Map<string, string>();
+        for (let changedPath of changedPaths) {
+            let current = changedPath;
+            all.set(pathKey(current), current);
+            let folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(current));
+            if (!folder) {
+                continue;
+            }
+            let stopKey = pathKey(folder.uri.fsPath);
+            current = path.dirname(current);
+            while (pathKey(current) !== stopKey && current !== path.dirname(current)) {
+                all.set(pathKey(current), current);
+                current = path.dirname(current);
+            }
+        }
+        return Array.from(all.values());
+    }
+
+    private static replaceMap<T>(target: Map<string, T>, source: Map<string, T>): void {
+        target.clear();
+        source.forEach((value, key) => target.set(key, value));
     }
 
     private parseEntries(xml: string, folderPath: string): SvnEntry[] {
