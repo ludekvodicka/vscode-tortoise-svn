@@ -1,8 +1,8 @@
 {
   "name": "tortoise-svn",
   "displayName": "TortoiseSVN",
-  "description": "TortoiseSVN integration for VS Code — commit, update, log, diff, blame, check for modifications, and more.",
-  "version": "0.3.0",
+  "description": "TortoiseSVN integration for VS Code — Explorer status decorations, Source Control panel, quick diff, commit, update, log, blame, and more.",
+  "version": "0.4.0",
   "publisher": "ludekvodicka",
   "author": {
     "name": "TangYaxin",
@@ -25,6 +25,9 @@
     "Other"
   ],
   "main": "./out/src/extension",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "commands": [
       {
@@ -181,11 +184,13 @@
       },
       {
         "command": "tortoise-svn.ctx.update",
-        "title": "Update"
+        "title": "Update",
+        "icon": "$(cloud-download)"
       },
       {
         "command": "tortoise-svn.ctx.commit",
-        "title": "Commit"
+        "title": "Commit",
+        "icon": "$(check)"
       },
       {
         "command": "tortoise-svn.ctx.repostatus",
@@ -226,6 +231,11 @@
       {
         "command": "tortoise-svn.settings",
         "title": "TortoiseSVN: Settings"
+      },
+      {
+        "command": "tortoise-svn.status.refresh",
+        "title": "TortoiseSVN: Refresh SVN Status",
+        "icon": "$(refresh)"
       }
     ],
     "submenus": [
@@ -248,19 +258,127 @@
         }
       ],
       "tortoise-svn.submenu": [
-        { "command": "tortoise-svn.ctx.update", "group": "1_common@1" },
-        { "command": "tortoise-svn.ctx.commit", "group": "1_common@2" },
-        { "command": "tortoise-svn.ctx.repostatus", "group": "1_common@3" },
-        { "command": "tortoise-svn.ctx.log", "group": "1_common@4" },
-        { "command": "tortoise-svn.ctx.diff", "group": "1_common@5" },
-        { "command": "tortoise-svn.ctx.revert", "group": "2_modify@1" },
-        { "command": "tortoise-svn.ctx.add", "group": "2_modify@2" },
-        { "command": "tortoise-svn.ctx.cleanup", "group": "2_modify@3" },
-        { "command": "tortoise-svn.ctx.resolve", "group": "2_modify@4" },
-        { "command": "tortoise-svn.ctx.blame", "group": "2_modify@5" },
-        { "command": "tortoise-svn ...", "group": "3_other@1" },
-        { "command": "tortoise-svn.ctx.workspace", "group": "3_other@2" },
-        { "command": "tortoise-svn.settings", "group": "4_settings@1" }
+        {
+          "command": "tortoise-svn.ctx.update",
+          "group": "1_common@1"
+        },
+        {
+          "command": "tortoise-svn.ctx.commit",
+          "group": "1_common@2"
+        },
+        {
+          "command": "tortoise-svn.ctx.repostatus",
+          "group": "1_common@3"
+        },
+        {
+          "command": "tortoise-svn.ctx.log",
+          "group": "1_common@4"
+        },
+        {
+          "command": "tortoise-svn.ctx.diff",
+          "group": "1_common@5"
+        },
+        {
+          "command": "tortoise-svn.ctx.revert",
+          "group": "2_modify@1"
+        },
+        {
+          "command": "tortoise-svn.ctx.add",
+          "group": "2_modify@2"
+        },
+        {
+          "command": "tortoise-svn.ctx.cleanup",
+          "group": "2_modify@3"
+        },
+        {
+          "command": "tortoise-svn.ctx.resolve",
+          "group": "2_modify@4"
+        },
+        {
+          "command": "tortoise-svn.ctx.blame",
+          "group": "2_modify@5"
+        },
+        {
+          "command": "tortoise-svn ...",
+          "group": "3_other@1"
+        },
+        {
+          "command": "tortoise-svn.ctx.workspace",
+          "group": "3_other@2"
+        },
+        {
+          "command": "tortoise-svn.settings",
+          "group": "4_settings@1"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "tortoise-svn.ctx.commit",
+          "group": "navigation@1",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.update",
+          "group": "navigation@2",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.status.refresh",
+          "group": "navigation@3",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.log",
+          "group": "1_svn@1",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.repostatus",
+          "group": "1_svn@2",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.cleanup",
+          "group": "1_svn@3",
+          "when": "scmProvider == tortoise-svn"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "tortoise-svn.ctx.diff",
+          "group": "1_common@1",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.commit",
+          "group": "1_common@2",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.revert",
+          "group": "2_modify@1",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.add",
+          "group": "2_modify@2",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.resolve",
+          "group": "2_modify@3",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.log",
+          "group": "3_info@1",
+          "when": "scmProvider == tortoise-svn"
+        },
+        {
+          "command": "tortoise-svn.ctx.blame",
+          "group": "3_info@2",
+          "when": "scmProvider == tortoise-svn"
+        }
       ]
     },
     "configuration": {
@@ -276,6 +394,26 @@
           "type": "string",
           "default": "",
           "description": "Specify the TortoiseProc.exe path when auto detect path fail. Notice: must replace \\ to \\\\"
+        },
+        "TortoiseSVN.svnExePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to svn.exe used for status, diff and quick diff. Empty means auto-detect: the TortoiseSVN install directory, then \"svn\" on PATH."
+        },
+        "TortoiseSVN.status.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show SVN status in the Explorer, the Source Control panel and the editor gutter."
+        },
+        "TortoiseSVN.status.showIgnored": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark ignored files and folders with a greyed out badge."
+        },
+        "TortoiseSVN.status.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 30,
+          "description": "Interval of the periodic status refresh, in seconds. 0 disables it and leaves only event based refreshes."
         },
         "TortoiseSVN.showPath.exclude": {
           "type": "array",
@@ -357,6 +495,7 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.10.1",
     "glob": "^7.0.6"
   }
 }

@@ -9,7 +9,7 @@ Rewritten fork of [TangYanxin/vscode-tortoise-svn](https://github.com/TangYanxin
 Not published on the Marketplace. Install manually:
 
 ```
-code --install-extension tortoise-svn-0.3.0.vsix
+code --install-extension tortoise-svn-0.4.0.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the file.
@@ -30,6 +30,42 @@ code --install-extension tortoise-svn-*.vsix
 **Windows only.** Requires [TortoiseSVN](https://tortoisesvn.net/) installed. The extension auto-detects `TortoiseProc.exe` from the registry. If detection fails, set `TortoiseSVN.tortoiseSVNProcExePath` in VS Code settings.
 
 ## Features
+
+### SVN Status
+
+The Explorer marks every file the way the built-in Git integration used to, driven by `svn status`:
+
+| Badge | Meaning |
+|-------|---------|
+| `M` | Modified |
+| `A` | Added |
+| `D` / `!` | Deleted / missing |
+| `R` | Replaced |
+| `C` | Conflicted |
+| `?` | Unversioned |
+| `I` | Ignored, greyed out |
+
+Colours come from the `gitDecoration.*` theme tokens, so they follow the active theme. A collapsed
+folder is coloured when something below it changed.
+
+**Nested working copies are supported.** The opened folder does not have to be the working copy
+root: `svn status` runs with the workspace folder as its working directory, and the returned paths
+are resolved against that folder, so a project opened as a subdirectory of a large working copy is
+decorated correctly.
+
+The status is refreshed on save, on file creation and deletion, when the window regains focus,
+after every TortoiseSVN command, and on a timer (30 s by default) that catches changes made outside
+the editor. `TortoiseSVN: Refresh SVN Status` forces it.
+
+### Source Control Panel
+
+An **SVN** provider with **Changes**, **Conflicts** and **Unversioned** groups. Clicking a file
+opens a diff against BASE. The title bar and the file context menu open the matching TortoiseSVN
+dialogs, which is where commits are made; the panel has no commit message box of its own.
+
+### Quick Diff
+
+Changed lines are marked in the editor gutter against the BASE revision.
 
 ### Context Menu
 
@@ -77,8 +113,21 @@ Commands automatically detect which workspace folder the target file belongs to.
 | `TortoiseSVN.autoCloseUpdateDialog` | `false` | Auto-close dialog when no errors/conflicts |
 | `TortoiseSVN.tortoiseSVNProcExePath` | `""` | Manual path to TortoiseProc.exe (auto-detected if empty) |
 | `TortoiseSVN.showPath.exclude` | `["**/{node_modules,bower_components}/**"]` | Glob patterns to exclude from path picker |
+| `TortoiseSVN.svnExePath` | `""` | Manual path to svn.exe (auto-detected if empty) |
+| `TortoiseSVN.status.enabled` | `true` | Explorer decorations, Source Control panel and gutter |
+| `TortoiseSVN.status.showIgnored` | `true` | Grey `I` badge on ignored files and folders |
+| `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic refresh, `0` disables it |
 
 ## Change Log
+
+### Version 0.4.0
+* Add SVN status decorations to the Explorer, including a greyed out badge for ignored files, coloured with the same theme tokens the built-in Git integration uses
+* Decorations propagate to parent folders
+* Works when the opened folder is a subdirectory of the working copy root
+* Add a Source Control panel provider with Changes, Conflicts and Unversioned groups, wired to the TortoiseSVN dialogs
+* Add quick diff, so changed lines are marked in the editor gutter
+* Refresh on save, file creation and deletion, window focus, after every TortoiseSVN command, and on a configurable interval
+* Add settings `TortoiseSVN.status.enabled`, `TortoiseSVN.status.showIgnored`, `TortoiseSVN.status.refreshIntervalSeconds` and `TortoiseSVN.svnExePath`
 
 ### Version 0.3.0
 * Add all missing TortoiseSVN commands: repository browser, switch, resolve, conflict editor, create patch, revision graph, rename, remove, properties, shelve, unshelve

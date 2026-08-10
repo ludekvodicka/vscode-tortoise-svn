@@ -1,3 +1,13 @@
+### Version 0.4.0
+* Add SVN status decorations to the Explorer: `M`, `A`, `D`, `!`, `R`, `C`, `?` and a greyed out `I` for ignored, coloured with the same theme tokens the built-in Git integration uses
+* Decorations propagate to parent folders, so a collapsed folder still shows that something below it changed
+* Works when the opened folder is a subdirectory of the working copy root: `svn status` runs with the workspace folder as its working directory and paths are resolved against it, never against the working copy root
+* Add a Source Control panel provider with Changes, Conflicts and Unversioned groups; clicking a file opens a diff against BASE, and the panel actions open the matching TortoiseSVN dialogs
+* Add quick diff, so changed lines are marked in the editor gutter (BASE served through the `tsvn-base` scheme)
+* Refresh on save, on file create and delete, on window focus, after every TortoiseSVN command, and on a configurable interval (default 30 s) for changes made outside the editor
+* Add settings `TortoiseSVN.status.enabled`, `TortoiseSVN.status.showIgnored`, `TortoiseSVN.status.refreshIntervalSeconds` and `TortoiseSVN.svnExePath`
+* Restore an activation event (`onStartupFinished`): status decorations must exist before any command is invoked
+
 ### Version 0.3.0
 * Add all missing TortoiseSVN commands: repository browser, switch, resolve, conflict editor, create patch, revision graph, rename, remove, properties, shelve, unshelve
 * Add TortoiseSVN Settings command (opens TortoiseSVN's own settings dialog)

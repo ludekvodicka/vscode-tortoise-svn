@@ -1,9 +1,14 @@
 'use strict';
 import * as vscode from 'vscode';
-import * as child_process from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
 import glob = require('glob');
+import { TortoiseCommand } from './tortoise/tortoiseCommand';
+import { SvnCli } from './svn/svnCli';
+import { SvnStatusService } from './svn/svnStatusService';
+import { SvnDecorationProvider } from './features/svnDecorationProvider';
+import { SvnBaseContentProvider } from './features/svnBaseContentProvider';
+import { SvnSourceControlManager } from './features/svnSourceControlManager';
 
 const DIRECTORY_ACTIONS: string[] = [
     'update', 'commit', 'revert', 'cleanup', 'log', 'add', 'diff',
@@ -41,19 +46,60 @@ function getWorkspaceRootForPath(fsPath?: string): string | undefined {
     return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 }
 
+// A command can be invoked from the Explorer (Uri), from the Source Control panel
+// (SourceControlResourceState) or from a Source Control title bar (SourceControl).
+function toFsPath(arg?: any): string | undefined {
+    if (!arg) {
+        return undefined;
+    }
+    if (arg instanceof vscode.Uri) {
+        return arg.fsPath;
+    }
+    if (arg.resourceUri instanceof vscode.Uri) {
+        return arg.resourceUri.fsPath;
+    }
+    if (arg.rootUri instanceof vscode.Uri) {
+        return arg.rootUri.fsPath;
+    }
+    return undefined;
+}
+
 export function activate(context: vscode.ExtensionContext) {
-    let tortoiseCommand = new TortoiseCommand();
+    let outputChannel = vscode.window.createOutputChannel('TortoiseSVN');
+    context.subscriptions.push(outputChannel);
+    let log = (message: string) => outputChannel.appendLine(message);
+
+    let svnCli = new SvnCli(log);
+    let statusService = new SvnStatusService(svnCli, log);
+    context.subscriptions.push(statusService);
+
+    let tortoiseCommand = new TortoiseCommand(outputChannel, () => statusService.refresh());
+
+    let decorationProvider = new SvnDecorationProvider(statusService);
+    context.subscriptions.push(decorationProvider);
+    context.subscriptions.push(vscode.window.registerFileDecorationProvider(decorationProvider));
+
+    let baseContentProvider = new SvnBaseContentProvider(svnCli, statusService, log);
+    context.subscriptions.push(baseContentProvider);
+    context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(
+        SvnBaseContentProvider.schemeConst, baseContentProvider));
+
+    let sourceControlManager = new SvnSourceControlManager(statusService, baseContentProvider);
+    context.subscriptions.push(sourceControlManager);
+    sourceControlManager.start();
+
+    statusService.start();
 
     DIRECTORY_ACTIONS.forEach((action) => {
-        let disposable = vscode.commands.registerCommand(`workspace tortoise-svn ${action}`, (uri?: vscode.Uri) => {
-            tortoiseCommand.exec(action, uri?.fsPath || getWorkspaceRootForPath());
+        let disposable = vscode.commands.registerCommand(`workspace tortoise-svn ${action}`, (arg?: any) => {
+            tortoiseCommand.exec(action, toFsPath(arg) || getWorkspaceRootForPath());
         });
         context.subscriptions.push(disposable);
     });
 
     FILE_ACTIONS.forEach((action) => {
-        let disposable = vscode.commands.registerCommand(`file tortoise-svn ${action}`, (uri?: vscode.Uri) => {
-            let filePath = uri?.fsPath || vscode.window.activeTextEditor?.document.uri.fsPath;
+        let disposable = vscode.commands.registerCommand(`file tortoise-svn ${action}`, (arg?: any) => {
+            let filePath = toFsPath(arg) || vscode.window.activeTextEditor?.document.uri.fsPath;
             if (!filePath) {
                 vscode.window.showWarningMessage('This command requires an open file in the text editor.');
                 return;
@@ -63,8 +109,8 @@ export function activate(context: vscode.ExtensionContext) {
         context.subscriptions.push(disposable);
     });
 
-    let disposableNeedChoose = vscode.commands.registerCommand('tortoise-svn ...', (uri: vscode.Uri) => {
-        let uriInfo = new UriInfo(uri?.fsPath);
+    let disposableNeedChoose = vscode.commands.registerCommand('tortoise-svn ...', (arg?: any) => {
+        let uriInfo = new UriInfo(toFsPath(arg));
         let actionQuickPickItems = uriInfo.getActionQuickPickItem();
         vscode.window.showQuickPick<SvnQuickPickItem>(actionQuickPickItems).then((quickPickItem) => {
             if (quickPickItem) {
@@ -111,15 +157,16 @@ export function activate(context: vscode.ExtensionContext) {
         { action: 'blame', id: 'tortoise-svn.ctx.blame' },
     ];
     CONTEXT_ACTIONS.forEach(({ action, id }) => {
-        let disposable = vscode.commands.registerCommand(id, (uri?: vscode.Uri) => {
-            tortoiseCommand.exec(action, uri?.fsPath || getWorkspaceRootForPath(uri?.fsPath));
+        let disposable = vscode.commands.registerCommand(id, (arg?: any) => {
+            let target = toFsPath(arg);
+            tortoiseCommand.exec(action, target || getWorkspaceRootForPath(target));
         });
         context.subscriptions.push(disposable);
     });
 
     // Workspace-level action picker — detects correct workspace folder from context
-    let disposableWorkspaceCtx = vscode.commands.registerCommand('tortoise-svn.ctx.workspace', (uri?: vscode.Uri) => {
-        let rootPath = getWorkspaceRootForPath(uri?.fsPath);
+    let disposableWorkspaceCtx = vscode.commands.registerCommand('tortoise-svn.ctx.workspace', (arg?: any) => {
+        let rootPath = getWorkspaceRootForPath(toFsPath(arg));
         if (!rootPath) {
             vscode.window.showWarningMessage('No workspace folder open.');
             return;
@@ -139,6 +186,10 @@ export function activate(context: vscode.ExtensionContext) {
         tortoiseCommand.exec('settings', '');
     });
     context.subscriptions.push(disposableSettings);
+
+    context.subscriptions.push(vscode.commands.registerCommand('tortoise-svn.status.refresh', () => {
+        statusService.refresh();
+    }));
 
     // Status bar item — click to open Check for Modifications
     let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
@@ -210,75 +261,5 @@ class UriInfo {
             path: this.path,
             action: action
         }));
-    }
-}
-
-class TortoiseCommand {
-    private tortoiseSVNProcExePath: string;
-
-    constructor() {
-        this.tortoiseSVNProcExePath = this._getTortoiseSVNProcExePath();
-    }
-
-    public tortoiseSVNProcExePathIsExist(): boolean {
-        try {
-            let stat = fs.statSync(this.tortoiseSVNProcExePath);
-            return stat.isFile();
-        } catch (err) {
-            return false;
-        }
-    }
-
-    private _getTortoiseSVNProcExePath(): string {
-        let tortoiseSVNProcExePath = vscode.workspace.getConfiguration('TortoiseSVN').get<string>('tortoiseSVNProcExePath') || '';
-        if (!tortoiseSVNProcExePath) {
-            try {
-                let result = child_process.execSync(
-                    'reg query HKEY_LOCAL_MACHINE\\SOFTWARE\\TortoiseSVN /v ProcPath'
-                ).toString();
-                let match = result.match(/REG_SZ\s+(.+\.exe)/i);
-                if (match) {
-                    tortoiseSVNProcExePath = match[1].trim();
-                }
-            } catch (error) {
-                // TortoiseSVN not found in registry
-            }
-        }
-        return tortoiseSVNProcExePath;
-    }
-
-    private _getTargetPath(fileUri: string): string {
-        if (fileUri) {
-            return fileUri;
-        }
-        if (vscode.window.activeTextEditor?.document) {
-            return vscode.window.activeTextEditor.document.fileName;
-        }
-        return getWorkspaceRootForPath() || '';
-    }
-
-    private _getCommand(action: string, fileUri: string): string {
-        let closeonend = vscode.workspace.getConfiguration('TortoiseSVN').get('autoCloseUpdateDialog') ? 3 : 0;
-        let targetPath = this._getTargetPath(fileUri);
-        return `"${this.tortoiseSVNProcExePath}" /command:${action} /path:"${targetPath}" /closeonend:${closeonend}`;
-    }
-
-    exec(action: string, fileUri: string) {
-        let fileSave: Thenable<boolean> | Promise<void>;
-        if (action === 'revert') {
-            fileSave = vscode.workspace.saveAll();
-        } else {
-            fileSave = Promise.resolve();
-        }
-
-        fileSave.then(() => {
-            child_process.exec(this._getCommand(action, fileUri), (error) => {
-                if (error && !this.tortoiseSVNProcExePathIsExist()) {
-                    vscode.window.showErrorMessage(
-                        'TortoiseProc.exe not found. Set "TortoiseSVN.tortoiseSVNProcExePath" in settings and restart VS Code.'
-                    );
-                }
-            });
-        });
     }
 }
