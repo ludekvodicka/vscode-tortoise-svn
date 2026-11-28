@@ -1,4 +1,3 @@
-'use strict';
 import * as vscode from 'vscode';
 import * as child_process from 'child_process';
 import * as fs from 'fs';
@@ -8,7 +7,7 @@ export class SvnCli {
     private static readonly maxBufferConst = 32 * 1024 * 1024;
 
     private readonly log: (message: string) => void;
-    private svnExePath: string = '';
+    private svnExePath = '';
 
     constructor(log: (message: string) => void) {
         this.log = log;
@@ -16,7 +15,7 @@ export class SvnCli {
 
     public run(args: string[], cwd: string): Promise<string> {
         return new Promise<string>((resolve, reject) => {
-            let exe = this.resolveSvnExePath();
+            const exe = this.resolveSvnExePath();
             child_process.execFile(
                 exe,
                 args,
@@ -36,22 +35,21 @@ export class SvnCli {
     // guaranteed to be the shell where `svn --version` works, so fall back to the known install
     // locations before giving up.
     private resolveSvnExePath(): string {
-        if (this.svnExePath) {
+        if (this.svnExePath)
             return this.svnExePath;
-        }
 
-        let configured = vscode.workspace.getConfiguration('TortoiseSVN').get<string>('svnExePath') || '';
+        const configured = vscode.workspace.getConfiguration('TortoiseSVN').get<string>('svnExePath') || '';
         if (configured) {
             this.svnExePath = configured;
             this.log(`Using configured svn executable: ${configured}`);
             return this.svnExePath;
         }
 
-        let bases = [process.env['ProgramW6432'], process.env['ProgramFiles'], process.env['ProgramFiles(x86)']];
-        let candidates = bases
+        const bases = [process.env['ProgramW6432'], process.env['ProgramFiles'], process.env['ProgramFiles(x86)']];
+        const candidates = bases
             .filter((base): base is string => !!base)
             .map(base => path.join(base, 'TortoiseSVN', 'bin', 'svn.exe'));
-        for (let candidate of candidates) {
+        for (const candidate of candidates) {
             if (SvnCli.fileExists(candidate)) {
                 this.svnExePath = candidate;
                 this.log(`Using svn executable: ${candidate}`);
@@ -67,7 +65,7 @@ export class SvnCli {
     private static fileExists(filePath: string): boolean {
         try {
             return fs.statSync(filePath).isFile();
-        } catch (err) {
+        } catch {
             return false;
         }
     }

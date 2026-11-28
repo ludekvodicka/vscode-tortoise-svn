@@ -2,7 +2,7 @@
   "name": "tortoise-svn",
   "displayName": "TortoiseSVN",
   "description": "TortoiseSVN integration for VS Code — Explorer status decorations, Source Control panel, quick diff, commit, update, log, blame, and more.",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "publisher": "ludekvodicka",
   "author": {
     "name": "TangYaxin",
@@ -17,14 +17,16 @@
   "bugs": {
     "url": "https://github.com/ludekvodicka/vscode-tortoise-svn/issues"
   },
+  "type": "module",
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.74.0",
+    "node": ">=24"
   },
   "icon": "icon.png",
   "categories": [
     "Other"
   ],
-  "main": "./out/src/extension",
+  "main": "./out/extension.cjs",
   "activationEvents": [
     "onStartupFinished"
   ],
@@ -490,7 +492,7 @@
         "TortoiseSVN.status.refreshIntervalSeconds": {
           "type": "number",
           "default": 30,
-          "description": "Interval of the periodic status refresh, in seconds. 0 disables it and leaves only event based refreshes."
+          "description": "Interval of the periodic status check, in seconds. A tick runs svn status only for a folder whose working copy database (.svn/wc.db) or files changed since its last scan. 0 disables it and leaves only event based refreshes."
         },
         "TortoiseSVN.showPath.exclude": {
           "type": "array",
@@ -561,18 +563,28 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npx tsc -p ./",
-    "compile": "npx tsc -p ./",
-    "watch": "npx tsc -watch -p ./"
+    "build": "node scripts/build.mjs",
+    "vscode:prepublish": "pnpm run build",
+    "compile": "pnpm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build"
   },
   "devDependencies": {
     "@types/glob": "^7.2.0",
-    "@types/node": "^16.18.0",
+    "@types/node": "26.6.11",
     "@types/vscode": "^1.74.0",
-    "typescript": "^5.0.0"
+    "@vscode/vsce": "^3.4.0",
+    "esbuild": "^0.25.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "fast-xml-parser": "^5.10.1",
     "glob": "^7.0.6"
-  }
+  },
+  "packageManager": "pnpm@12.8.1"
 }

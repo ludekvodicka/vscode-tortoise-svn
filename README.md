@@ -14,7 +14,7 @@ Not published on the Marketplace. Download the `.vsix` from
 [Releases](https://github.com/ludekvodicka/vscode-tortoise-svn/releases) and install it:
 
 ```
-code --install-extension tortoise-svn-0.4.2.vsix
+code --install-extension tortoise-svn-0.4.3.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the file.
@@ -24,9 +24,9 @@ Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the 
 ```bash
 git clone https://github.com/ludekvodicka/vscode-tortoise-svn.git
 cd vscode-tortoise-svn
-npm install
-npm run compile
-npx @vscode/vsce package --allow-missing-repository
+pnpm install
+pnpm run check
+pnpm exec vsce package --no-dependencies
 code --install-extension tortoise-svn-*.vsix
 ```
 
@@ -71,6 +71,14 @@ decorated correctly.
 The status is refreshed on save, on file creation and deletion, when the window regains focus,
 after every TortoiseSVN command, and on a timer (30 s by default) that catches changes made outside
 the editor. `TortoiseSVN: Refresh SVN Status` forces it.
+
+The timer does not start `svn status` when nothing changed. A commit, update, revert, resolve or add
+writes the working copy database `.svn/wc.db`, and a read such as `svn status` does not. Each tick
+compares the modification time and size of that database (of the working copy root and of every
+directory external) with the values at the last scan, and scans a workspace folder only when they
+differ or when VS Code reported a changed file below that folder. A file that VS Code does not
+watch (`files.watcherExclude`) and that changes outside the editor shows its new status at the next
+scan of its folder, or after `TortoiseSVN: Refresh SVN Status`.
 
 ### Source Control Panel
 
@@ -142,9 +150,12 @@ Commands automatically detect which workspace folder the target file belongs to.
 | `TortoiseSVN.status.sourceControl` | `true` | The SVN provider in the Source Control panel |
 | `TortoiseSVN.status.quickDiff` | `true` | Changed line marks in the editor gutter |
 | `TortoiseSVN.status.showIgnored` | `true` | Grey `I` badge on ignored files and folders |
-| `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic refresh, `0` disables it |
+| `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic check of the working copy database, `0` disables it |
 
 ## Change Log
+
+### Version 0.4.3
+* The periodic refresh starts `svn status` only when the working copy database or a file below the folder changed since the last scan; an idle tick costs a few file stats
 
 ### Version 0.4.2
 * A new file is now marked over its whole length in the gutter, instead of showing nothing, in the changed colour rather than the added one

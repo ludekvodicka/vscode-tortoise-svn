@@ -1,18 +1,13 @@
 {
-    "compilerOptions": {
-        "module": "commonjs",
-        "target": "es2020",
-        "outDir": "out",
-        "sourceMap": true,
-        "rootDir": ".",
-        "strict": false,
-        "esModuleInterop": true,
-        "skipLibCheck": true
-    },
-    "exclude": [
-        "node_modules",
-        ".vscode-test",
-        "test",
-        "typings"
-    ]
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "vitest.config.ts"]
 }

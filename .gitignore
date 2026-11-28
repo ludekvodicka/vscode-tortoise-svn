@@ -1,3 +1,14 @@
 out
 node_modules
 *.vsix
+
+# Atomix Lite public-safety
+.axapp.json
+**/.atomix-shared.json
+.svn/
+CLAUDE.md
+AGENTS.md
+.private/
+.aidocs/
+.checkpoints/
+.worktrees/

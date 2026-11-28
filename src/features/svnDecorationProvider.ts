@@ -1,4 +1,3 @@
-'use strict';
 import * as vscode from 'vscode';
 import { SvnStatusService } from '../svn/svnStatusService';
 import { SvnStatusKind } from '../svn/svnStatus.types';
@@ -36,15 +35,13 @@ export class SvnDecorationProvider implements vscode.FileDecorationProvider, vsc
     }
 
     public provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined {
-        if (uri.scheme !== 'file') {
+        if (uri.scheme !== 'file')
             return undefined;
-        }
-        let kind = this.status.getStatus(uri.fsPath);
-        if (!kind) {
+        const kind = this.status.getStatus(uri.fsPath);
+        if (!kind)
             return undefined;
-        }
-        let spec = SvnDecorationProvider.specByKindConst[kind];
-        let decoration = new vscode.FileDecoration(spec.badge, spec.tooltip, new vscode.ThemeColor(spec.color));
+        const spec = SvnDecorationProvider.specByKindConst[kind];
+        const decoration = new vscode.FileDecoration(spec.badge, spec.tooltip, new vscode.ThemeColor(spec.color));
         decoration.propagate = spec.propagate;
         return decoration;
     }

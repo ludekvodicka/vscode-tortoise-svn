@@ -1,4 +1,3 @@
-'use strict';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { SvnCli } from '../svn/svnCli';
@@ -34,35 +33,30 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
     }
 
     public provideOriginalResource(uri: vscode.Uri): vscode.Uri | undefined {
-        if (uri.scheme !== 'file' || !this.status.isScanned(uri.fsPath)) {
+        if (uri.scheme !== 'file' || !this.status.isScanned(uri.fsPath))
             return undefined;
-        }
-        if (this.unavailable.has(pathKey(uri.fsPath))) {
+        if (this.unavailable.has(pathKey(uri.fsPath)))
             return undefined;
-        }
-        if (this.status.getStatus(uri.fsPath) === 'ignored') {
+        if (this.status.getStatus(uri.fsPath) === 'ignored')
             return undefined;
-        }
         return this.toBaseUri(uri.fsPath);
     }
 
     public async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
-        let fsPath = uri.with({ scheme: 'file' }).fsPath;
-        let key = pathKey(fsPath);
+        const fsPath = uri.with({ scheme: 'file' }).fsPath;
+        const key = pathKey(fsPath);
         // A file that has no BASE yet is diffed against empty content, so its whole length is marked
         // in the gutter instead of a new file having no marks at all. VS Code paints those marks as
         // changed, not added: it classifies a change as added only when no original line is
         // involved, and an empty document still has one line, so the first line always collides.
         // Kept deliberately, the alternative being no marks.
-        if (SvnBaseContentProvider.hasNoBase(this.status.getStatus(fsPath))) {
+        if (SvnBaseContentProvider.hasNoBase(this.status.getStatus(fsPath)))
             return '';
-        }
-        let cached = this.contentCache.get(key);
-        if (cached !== undefined) {
+        const cached = this.contentCache.get(key);
+        if (cached !== undefined)
             return cached.content;
-        }
         try {
-            let content = await this.cli.run(['cat', '-r', 'BASE', fsPath], path.dirname(fsPath));
+            const content = await this.cli.run(['cat', '-r', 'BASE', fsPath], path.dirname(fsPath));
             this.contentCache.set(key, { fsPath: fsPath, content: content });
             this.unavailable.delete(key);
             return content;
@@ -88,12 +82,11 @@ export class SvnBaseContentProvider implements vscode.TextDocumentContentProvide
     // of the cache is still dropped, because an update can replace a BASE without changing the
     // status of the file, and is then re-read on the next request.
     private invalidate(changed: vscode.Uri[]): void {
-        let changedUris: vscode.Uri[] = [];
-        for (let uri of changed) {
-            let cached = this.contentCache.get(pathKey(uri.fsPath));
-            if (cached) {
+        const changedUris: vscode.Uri[] = [];
+        for (const uri of changed) {
+            const cached = this.contentCache.get(pathKey(uri.fsPath));
+            if (cached)
                 changedUris.push(this.toBaseUri(cached.fsPath));
-            }
         }
         this.contentCache.clear();
         this.unavailable.clear();

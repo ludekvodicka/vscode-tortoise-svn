@@ -1,4 +1,3 @@
-'use strict';
 import * as vscode from 'vscode';
 import { SvnStatusService } from '../svn/svnStatusService';
 import { SvnEntry, SvnStatusKind } from '../svn/svnStatus.types';
@@ -45,9 +44,8 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     public setEnabled(enabled: boolean): void {
-        if (this.enabled === enabled) {
+        if (this.enabled === enabled)
             return;
-        }
         this.enabled = enabled;
         if (!enabled) {
             this.disposeControls();
@@ -57,15 +55,14 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     public setQuickDiffEnabled(enabled: boolean): void {
-        if (this.quickDiffEnabled === enabled) {
+        if (this.quickDiffEnabled === enabled)
             return;
-        }
         this.quickDiffEnabled = enabled;
         this.controls.forEach(control => control.sourceControl.quickDiffProvider = this.buildQuickDiffProvider());
     }
 
     public dispose(): void {
-        this.disposables.forEach(disposable => disposable.dispose());
+        this.disposables.forEach(disposable => { disposable.dispose(); });
         this.disposeControls();
     }
 
@@ -75,14 +72,13 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     private sync(): void {
-        if (!this.enabled) {
+        if (!this.enabled)
             return;
-        }
-        let folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file');
-        let liveKeys = new Set<string>();
+        const folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file');
+        const liveKeys = new Set<string>();
 
-        for (let folder of folders) {
-            let key = pathKey(folder.uri.fsPath);
+        for (const folder of folders) {
+            const key = pathKey(folder.uri.fsPath);
             liveKeys.add(key);
             let control = this.controls.get(key);
             if (!control) {
@@ -92,25 +88,25 @@ export class SvnSourceControlManager implements vscode.Disposable {
             this.fill(control, this.status.getEntries(folder.uri.fsPath));
         }
 
-        for (let key of Array.from(this.controls.keys())) {
+        for (const key of Array.from(this.controls.keys())) {
             if (!liveKeys.has(key)) {
-                this.controls.get(key).sourceControl.dispose();
+                this.controls.get(key)?.sourceControl.dispose();
                 this.controls.delete(key);
             }
         }
     }
 
     private createControl(folder: vscode.WorkspaceFolder, multiRoot: boolean): FolderControl {
-        let label = multiRoot ? `SVN (${folder.name})` : 'SVN';
-        let sourceControl = vscode.scm.createSourceControl(SvnSourceControlManager.providerIdConst, label, folder.uri);
+        const label = multiRoot ? `SVN (${folder.name})` : 'SVN';
+        const sourceControl = vscode.scm.createSourceControl(SvnSourceControlManager.providerIdConst, label, folder.uri);
         // Commits go through the TortoiseSVN dialog, so an input box promising a message here
         // would be a dead end.
         sourceControl.inputBox.visible = false;
         sourceControl.quickDiffProvider = this.buildQuickDiffProvider();
 
-        let changes = sourceControl.createResourceGroup('changes', 'Changes');
-        let conflicts = sourceControl.createResourceGroup('conflicts', 'Conflicts');
-        let unversioned = sourceControl.createResourceGroup('unversioned', 'Unversioned');
+        const changes = sourceControl.createResourceGroup('changes', 'Changes');
+        const conflicts = sourceControl.createResourceGroup('conflicts', 'Conflicts');
+        const unversioned = sourceControl.createResourceGroup('unversioned', 'Unversioned');
         conflicts.hideWhenEmpty = true;
         unversioned.hideWhenEmpty = true;
 
@@ -118,30 +114,27 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     private buildQuickDiffProvider(): vscode.QuickDiffProvider | undefined {
-        if (!this.quickDiffEnabled) {
+        if (!this.quickDiffEnabled)
             return undefined;
-        }
         return { provideOriginalResource: uri => this.baseProvider.provideOriginalResource(uri) };
     }
 
     private fill(control: FolderControl, entries: SvnEntry[]): void {
-        let changes: vscode.SourceControlResourceState[] = [];
-        let conflicts: vscode.SourceControlResourceState[] = [];
-        let unversioned: vscode.SourceControlResourceState[] = [];
+        const changes: vscode.SourceControlResourceState[] = [];
+        const conflicts: vscode.SourceControlResourceState[] = [];
+        const unversioned: vscode.SourceControlResourceState[] = [];
 
-        let sorted = entries.slice().sort((left, right) => left.fsPath.localeCompare(right.fsPath));
-        for (let entry of sorted) {
-            if (entry.kind === 'ignored') {
+        const sorted = entries.slice().sort((left, right) => left.fsPath.localeCompare(right.fsPath));
+        for (const entry of sorted) {
+            if (entry.kind === 'ignored')
                 continue;
-            }
-            let state = this.toResourceState(entry);
-            if (entry.kind === 'conflicted') {
+            const state = this.toResourceState(entry);
+            if (entry.kind === 'conflicted')
                 conflicts.push(state);
-            } else if (entry.kind === 'unversioned') {
+            else if (entry.kind === 'unversioned')
                 unversioned.push(state);
-            } else {
+            else
                 changes.push(state);
-            }
         }
 
         control.changes.resourceStates = changes;
@@ -151,8 +144,8 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     private toResourceState(entry: SvnEntry): vscode.SourceControlResourceState {
-        let resourceUri = vscode.Uri.file(entry.fsPath);
-        let tooltip = SvnSourceControlManager.tooltipByKindConst[entry.kind];
+        const resourceUri = vscode.Uri.file(entry.fsPath);
+        const tooltip = SvnSourceControlManager.tooltipByKindConst[entry.kind];
         return {
             resourceUri: resourceUri,
             command: this.toCommand(entry, resourceUri),
@@ -165,13 +158,11 @@ export class SvnSourceControlManager implements vscode.Disposable {
     }
 
     private toCommand(entry: SvnEntry, resourceUri: vscode.Uri): vscode.Command {
-        let name = resourceUri.path.split('/').pop();
-        if (entry.kind === 'deleted' || entry.kind === 'missing') {
+        const name = resourceUri.path.split('/').pop() ?? '';
+        if (entry.kind === 'deleted' || entry.kind === 'missing')
             return { command: 'vscode.open', title: 'Open BASE', arguments: [this.baseProvider.toBaseUri(entry.fsPath)] };
-        }
-        if (entry.kind === 'unversioned' || entry.kind === 'added') {
+        if (entry.kind === 'unversioned' || entry.kind === 'added')
             return { command: 'vscode.open', title: 'Open', arguments: [resourceUri] };
-        }
         return {
             command: 'vscode.diff',
             title: 'Open Diff',

@@ -1,3 +1,8 @@
+### Version 0.4.3
+* The periodic refresh no longer starts `svn status` when nothing changed. Each tick compares the modification time and size of the working copy database (`.svn/wc.db` and `.svn/wc.db-wal` of the working copy root and of every directory external) with the values at the last scan, and scans a workspace folder only when they differ or when a file below that folder changed since then. An idle tick costs a few file stats instead of one `svn.exe` per workspace folder
+* Saving a file and regaining window focus use the same check; `TortoiseSVN: Refresh SVN Status`, a finished TortoiseSVN command and a changed `TortoiseSVN.status` setting still scan every folder
+* A folder that is not inside a working copy is no longer passed to `svn status` on every tick
+
 ### Version 0.4.2
 * A new file is now marked over its whole length in the gutter, instead of showing nothing. Added and unversioned files have no BASE revision, so they are diffed against empty content rather than being skipped by the quick diff
 * Those marks are drawn in the changed colour, not the added one: VS Code treats a change as added only when no original line takes part in it, and an empty original still has one line
