@@ -1,3 +1,8 @@
+### Version 0.4.4
+* Bundle the extension into a single CommonJS file (`out/extension.cjs`) with esbuild so the VSIX no longer ships `node_modules`
+* Modernize the build and tooling to pnpm 12, Node 24+, TypeScript 6 (`strict: true`), type-aware Oxlint, and Vitest unit tests for `SvnStatusService`
+* Tighten `.gitignore` and `.vscodeignore` to exclude local/private files from Git and VSIX packages
+
 ### Version 0.4.3
 * The periodic refresh no longer starts `svn status` when nothing changed. Each tick compares the modification time and size of the working copy database (`.svn/wc.db` and `.svn/wc.db-wal` of the working copy root and of every directory external) with the values at the last scan, and scans a workspace folder only when they differ or when a file below that folder changed since then. An idle tick costs a few file stats instead of one `svn.exe` per workspace folder
 * Saving a file and regaining window focus use the same check; `TortoiseSVN: Refresh SVN Status`, a finished TortoiseSVN command and a changed `TortoiseSVN.status` setting still scan every folder

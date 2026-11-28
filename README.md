@@ -14,7 +14,7 @@ Not published on the Marketplace. Download the `.vsix` from
 [Releases](https://github.com/ludekvodicka/vscode-tortoise-svn/releases) and install it:
 
 ```
-code --install-extension tortoise-svn-0.4.3.vsix
+code --install-extension tortoise-svn-0.4.4.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+P` > `Extensions: Install from VSIX...` > select the file.
@@ -153,6 +153,10 @@ Commands automatically detect which workspace folder the target file belongs to.
 | `TortoiseSVN.status.refreshIntervalSeconds` | `30` | Periodic check of the working copy database, `0` disables it |
 
 ## Change Log
+
+### Version 0.4.4
+* Bundle the extension into a single `out/extension.cjs` file with esbuild (smaller VSIX without `node_modules`)
+* Migrate build and tooling to pnpm, Node 24+, TypeScript 6 strict mode, type-aware Oxlint, and Vitest unit tests
 
 ### Version 0.4.3
 * The periodic refresh starts `svn status` only when the working copy database or a file below the folder changed since the last scan; an idle tick costs a few file stats
