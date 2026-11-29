@@ -566,7 +566,7 @@
     "build": "node scripts/build.mjs",
     "vscode:prepublish": "pnpm run build",
     "compile": "pnpm run build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script -p tsconfig.json",
     "lint": "oxlint --type-aware",
     "test": "vitest run",
     "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build"
@@ -576,6 +576,7 @@
     "@types/node": "26.6.11",
     "@types/vscode": "^1.74.0",
     "@vscode/vsce": "^3.4.0",
+    "bun": "1.4.5",
     "esbuild": "^0.25.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",
