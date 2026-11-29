@@ -1,14 +1,18 @@
 import { rmSync } from "node:fs";
-import { build } from "esbuild";
 
 rmSync("out", { recursive: true, force: true });
 
-await build({
-  entryPoints: ["src/extension.ts"],
-  bundle: true,
-  platform: "node",
+const result = await Bun.build({
+  entrypoints: ["src/extension.ts"],
+  outdir: "out",
+  naming: "extension.cjs",
+  target: "node",
   format: "cjs",
   external: ["vscode"],
-  outfile: "out/extension.cjs",
-  sourcemap: true
+  sourcemap: "linked"
 });
+
+if (!result.success) {
+  for (const log of result.logs) console.error(log);
+  process.exit(1);
+}

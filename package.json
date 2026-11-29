@@ -563,7 +563,7 @@
     ]
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "bun scripts/build.mjs",
     "vscode:prepublish": "pnpm run build",
     "compile": "pnpm run build",
     "typecheck": "bun check --no-script -p tsconfig.json",
@@ -577,7 +577,6 @@
     "@types/vscode": "^1.74.0",
     "@vscode/vsce": "^3.4.0",
     "bun": "1.4.5",
-    "esbuild": "^0.25.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",
     "typescript": "6.0.3",
