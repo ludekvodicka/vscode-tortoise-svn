@@ -2,7 +2,8 @@ import * as path from "path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("vscode", () => ({
-  EventEmitter: class {
+  EventEmitter: class
+  {
     event = () => ({ dispose: () => undefined });
     fire = () => undefined;
     dispose = () => undefined;
@@ -12,10 +13,12 @@ vi.mock("vscode", () => ({
 import { SvnCli } from "./svnCli";
 import { SvnStatusService } from "./svnStatusService";
 
-describe("SvnStatusService.parseEntries", () => {
+describe("SvnStatusService.parseEntries", () =>
+{
   const root = path.resolve("Q:/sample/working-copy");
 
-  it("maps standard svn status --xml entries, property changes, and externals", () => {
+  it("maps standard svn status --xml entries, property changes, and externals", () =>
+  {
     const logs: string[] = [];
     const service = new SvnStatusService(new SvnCli(() => undefined), message => logs.push(message));
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -55,7 +58,8 @@ describe("SvnStatusService.parseEntries", () => {
     expect(logs[0]).toContain("obstructed");
   });
 
-  it("handles a single target entry without array wrapping", () => {
+  it("handles a single target entry without array wrapping", () =>
+  {
     const service = new SvnStatusService(new SvnCli(() => undefined), () => undefined);
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <status>

@@ -1,3 +1,7 @@
+### Version 0.4.5
+* Build with TypeScript 7.0.2 and bundle with `Bun.build` instead of esbuild (esbuild dependency removed); type checking runs through `bun check`
+* Source reformatted to the shared style (double quotes, Allman braces) and an unused `glob` import removed; no functional change
+
 ### Version 0.4.4
 * Bundle the extension into a single CommonJS file (`out/extension.cjs`) with esbuild so the VSIX no longer ships `node_modules`
 * Modernize the build and tooling to pnpm 12, Node 24+, TypeScript 6 (`strict: true`), type-aware Oxlint, and Vitest unit tests for `SvnStatusService`

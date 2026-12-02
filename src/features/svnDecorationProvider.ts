@@ -1,6 +1,6 @@
-import * as vscode from 'vscode';
-import { SvnStatusService } from '../svn/svnStatusService';
-import { SvnStatusKind } from '../svn/svnStatus.types';
+import * as vscode from "vscode";
+import { SvnStatusService } from "../svn/svnStatusService";
+import { SvnStatusKind } from "../svn/svnStatus.types";
 
 interface DecorationSpec {
     badge: string;
@@ -9,19 +9,20 @@ interface DecorationSpec {
     propagate: boolean;
 }
 
-export class SvnDecorationProvider implements vscode.FileDecorationProvider, vscode.Disposable {
+export class SvnDecorationProvider implements vscode.FileDecorationProvider, vscode.Disposable
+{
     // Own color ids, defaulting to the git palette: the `gitDecoration.*` colors are contributed by
     // the built-in Git extension and stop existing once it is disabled, which leaves the badges
     // rendered in the plain foreground color.
     private static readonly specByKindConst: Record<SvnStatusKind, DecorationSpec> = {
-        modified: { badge: 'M', tooltip: 'Modified', color: 'tortoiseSvn.modifiedResourceForeground', propagate: true },
-        added: { badge: 'A', tooltip: 'Added', color: 'tortoiseSvn.addedResourceForeground', propagate: true },
-        deleted: { badge: 'D', tooltip: 'Deleted', color: 'tortoiseSvn.deletedResourceForeground', propagate: true },
-        missing: { badge: '!', tooltip: 'Missing', color: 'tortoiseSvn.deletedResourceForeground', propagate: true },
-        replaced: { badge: 'R', tooltip: 'Replaced', color: 'tortoiseSvn.modifiedResourceForeground', propagate: true },
-        conflicted: { badge: 'C', tooltip: 'Conflicted', color: 'tortoiseSvn.conflictingResourceForeground', propagate: true },
-        unversioned: { badge: '?', tooltip: 'Unversioned', color: 'tortoiseSvn.unversionedResourceForeground', propagate: true },
-        ignored: { badge: 'I', tooltip: 'Ignored', color: 'tortoiseSvn.ignoredResourceForeground', propagate: false }
+        modified: { badge: "M", tooltip: "Modified", color: "tortoiseSvn.modifiedResourceForeground", propagate: true },
+        added: { badge: "A", tooltip: "Added", color: "tortoiseSvn.addedResourceForeground", propagate: true },
+        deleted: { badge: "D", tooltip: "Deleted", color: "tortoiseSvn.deletedResourceForeground", propagate: true },
+        missing: { badge: "!", tooltip: "Missing", color: "tortoiseSvn.deletedResourceForeground", propagate: true },
+        replaced: { badge: "R", tooltip: "Replaced", color: "tortoiseSvn.modifiedResourceForeground", propagate: true },
+        conflicted: { badge: "C", tooltip: "Conflicted", color: "tortoiseSvn.conflictingResourceForeground", propagate: true },
+        unversioned: { badge: "?", tooltip: "Unversioned", color: "tortoiseSvn.unversionedResourceForeground", propagate: true },
+        ignored: { badge: "I", tooltip: "Ignored", color: "tortoiseSvn.ignoredResourceForeground", propagate: false }
     };
 
     private readonly status: SvnStatusService;
@@ -29,13 +30,15 @@ export class SvnDecorationProvider implements vscode.FileDecorationProvider, vsc
     public readonly onDidChangeFileDecorations = this.onDidChangeEmitter.event;
     private readonly subscription: vscode.Disposable;
 
-    constructor(status: SvnStatusService) {
+    constructor(status: SvnStatusService)
+    {
         this.status = status;
         this.subscription = status.onDidChange(changed => this.onDidChangeEmitter.fire(changed));
     }
 
-    public provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined {
-        if (uri.scheme !== 'file')
+    public provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined
+    {
+        if (uri.scheme !== "file")
             return undefined;
         const kind = this.status.getStatus(uri.fsPath);
         if (!kind)
@@ -46,7 +49,8 @@ export class SvnDecorationProvider implements vscode.FileDecorationProvider, vsc
         return decoration;
     }
 
-    public dispose(): void {
+    public dispose(): void
+    {
         this.subscription.dispose();
         this.onDidChangeEmitter.dispose();
     }
